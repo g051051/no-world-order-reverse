@@ -10,7 +10,8 @@ does not install or run the Windows application.
 
 ## Get started
 
-Open the player in a current browser and select `NWO.DLL` and `NWO.SND`
+[Open the player on GitHub Pages](https://g051051.github.io/no-world-order-reverse/)
+in a current browser and select `NWO.DLL` and `NWO.SND`
 from your matching Windows CD. Select `NWO.EXE` too for the original title,
 editor, and spoken Help. Your files stay on your device.
 
