@@ -1,0 +1,202 @@
+# module	codeseg offset	evidence	comment
+NWO.EXE	0000	STRUCTURE	Sixteen reserved zero bytes precede the runtime flags word at 0010.
+NWO.EXE	0012	STRUCTURE	Common startup failure branch: arrange an error return and call runtime termination.
+NWO.EXE	0018	VERIFIED	NE entry point. Initialize Win16 task state and preserve the loader registers used by the launcher.
+NWO.EXE	001b	VERIFIED	KERNEL:InitTask (ordinal 91); branch to startup failure on zero.
+NWO.EXE	0046	VERIFIED	KERNEL:GetVersion (ordinal 3).
+NWO.EXE	005b	VERIFIED	KERNEL:DOS3Call dispatch for AH=30h; the neighboring path uses INT 21h directly.
+NWO.EXE	007d	VERIFIED	KERNEL:WaitEvent (ordinal 30).
+NWO.EXE	0086	VERIFIED	USER:InitApp (ordinal 5); abort startup on zero.
+NWO.EXE	008f	STRUCTURE	Run local startup helpers before invoking the actual game.
+NWO.EXE	00b8	STRUCTURE	Arrange the saved startup words as five stack arguments for the game-entry wrapper at 0754.
+NWO.EXE	00d4	STRUCTURE	Get and set DOS vector zero (AH=35h/25h), then prepare process environment state.
+NWO.EXE	013c	STRUCTURE	Walk the environment block for a fixed-length key; matching text is decoded into a local byte buffer.
+NWO.EXE	0185	STRUCTURE	Process local runtime callback tables around cleanup registration.
+NWO.EXE	01a8	STRUCTURE	Startup failure and termination path; uses platform termination helpers.
+NWO.EXE	01b0	STRUCTURE	Runtime table-entry wrapper with selector 0100h.
+NWO.EXE	01ba	STRUCTURE	Companion wrapper enters the same body with selector 0101h.
+NWO.EXE	024e	STRUCTURE	One of two paired table walkers called by initialization and cleanup.
+NWO.EXE	025d	STRUCTURE	Other runtime callback-table walker, traversed in the opposite direction.
+NWO.EXE	0286	STRUCTURE	Build startup arguments from the module pathname and loader-supplied command-tail state.
+NWO.EXE	02a6	VERIFIED	KERNEL:GetModuleFileName (ordinal 49) supplies the launcher pathname.
+NWO.EXE	0404	STRUCTURE	Build runtime environment state from the DOS environment block.
+NWO.EXE	0408	VERIFIED	KERNEL:GetDOSEnvironment (ordinal 131).
+NWO.EXE	0486	STRUCTURE	Restore DS from SS and pass error code 3 into the shared runtime failure path at 048b.
+NWO.EXE	048b	STRUCTURE	Shared C-runtime failure/cleanup path.
+NWO.EXE	04cf	STRUCTURE	Local-runtime allocation helpers follow; these are not the music selector.
+NWO.EXE	0538	STRUCTURE	String/byte transfer helper used by argument construction.
+NWO.EXE	0564	STRUCTURE	Runtime heap growth; analogous to DLL +1078.
+NWO.EXE	05f0	STRUCTURE	Heap-growth worker resizes the backing segment.
+NWO.EXE	0656	STRUCTURE	Walk runtime heap blocks to the FFFEh end marker.
+NWO.EXE	0676	STRUCTURE	Runtime setup and operating-system calls; complete calling convention not established.
+NWO.EXE	0754	VERIFIED	Thin far-call wrapper around NWO:_go. The game's playback and editor implementation is in the DLL.
+NWO.EXE	0760	VERIFIED	NE named import NWO:_go; this is the launcher-to-engine handoff.
+NWO.DLL	0000	STRUCTURE	Sixteen reserved zero bytes precede the runtime flags word at 0010.
+NWO.DLL	0012	STRUCTURE	Pre-entry loader/runtime branch stub; saves registers and converges on the NE entry at 0054.
+NWO.DLL	002b	STRUCTURE	Small alternate return path, clears AX and returns far.
+NWO.DLL	0049	STRUCTURE	Runtime signature CDD and associated words, bypassed by the branch at 0047.
+NWO.DLL	004c	STRUCTURE	Four words immediately after the CDD signature: 0001, 0016, 001e, 0042. The surrounding stub jumps over them; meanings not assigned.
+NWO.DLL	0054	STRUCTURE	NE library entry point; save loader-supplied state and initialize library/runtime records.
+NWO.DLL	0508	STRUCTURE	Alternate file-open prologue; rearranges the extra argument before joining the ordinary file-open routine.
+NWO.DLL	088a	VERIFIED	Runtime signed 32-bit division helper: normalize signs, divide unsigned magnitudes, then apply quotient sign.
+NWO.DLL	0abe	STRUCTURE	Alternate runtime callback-walker prologue sets CX to 0101h before joining 0ac6.
+NWO.DLL	0b07	STRUCTURE	Runtime teardown invokes an optional far callback and restores the saved DOS interrupt-zero vector.
+NWO.DLL	0bf2	STRUCTURE	Far variant of the runtime stack-space helper; preserves the segmented return address and checks SS:000a limits.
+NWO.DLL	0d20	STRUCTURE	Runtime file-I/O return variant: map carry-set failure, preserve AL, clear AH.
+NWO.DLL	0d3a	STRUCTURE	Alternate runtime I/O return: clear AH, call the shared status helper at 0d40, return.
+NWO.DLL	0dae	STRUCTURE	Restore DS via the runtime segment helper and pass error code 3 to 0db6.
+NWO.DLL	1066	STRUCTURE	Runtime segment selector helper; returns SS or the saved selector in the export stub.
+NWO.DLL	1078	STRUCTURE	Runtime heap-growth path: match block flags, compute an increment, grow the backing segment, update the block chain.
+NWO.DLL	1107	STRUCTURE	Heap-growth worker changes the backing segment size and reports failure with carry.
+NWO.DLL	116d	STRUCTURE	Walk heap block headers until the FFFEh end marker to locate the last usable header.
+NWO.DLL	1430	VERIFIED	Initialize Swarm: query bounds; seed 48 particles, masses, velocities and colors (video-effects.md).
+NWO.DLL	14dc	VERIFIED	Swarm particle initialization loop. Draw horizontal/vertical offsets, depth, mobility and palette components.
+NWO.DLL	16a8	VERIFIED	Advance Swarm using pointer deltas, four saved target positions, one perturbation per update and edge reflection.
+NWO.DLL	1a60	VERIFIED	Prepare one 3x3 Swarm rectangle and its intensity-weighted RGB values.
+NWO.DLL	1ad6	VERIFIED	Swarm repaint gate adds five ticks to the saved draw time (50 ms nominal).
+NWO.DLL	1bea	VERIFIED	Initialize Warp and its 12 depth-ordered rectangles (video-effects.md).
+NWO.DLL	1c50	VERIFIED	Initialize/recycle one Warp tile, drawing its depth, aspect and one of six color patterns.
+NWO.DLL	1e14	VERIFIED	Advance Warp: steer from mouse motion, recycle the nearest tile and project with inverse depth.
+NWO.DLL	1f1b	VERIFIED	Warp back-to-front draw loop. Update depth, project to a rectangle, prepare the next color.
+NWO.DLL	2007	VERIFIED	Draw-call arguments contain Warp bounds; comparison captures them without executing Win16 graphics.
+NWO.DLL	2048	VERIFIED	Warp repaint gate adds three ticks (30 ms nominal).
+NWO.DLL	2176	VERIFIED	Export _GO, called by NWO.EXE; switch to the DLL stack before entering 478c.
+NWO.DLL	21a6	VERIFIED	Multimedia timer callback supplied at 26f3. This entry may not be decoded by automatic analysis alone.
+NWO.DLL	21ac	VERIFIED	Increment the 32-bit multimedia clock at DS:df22. 21ac is the operand-size prefix, not a separate instruction.
+NWO.DLL	21b8	VERIFIED	Use DS:e7f6 as a timer reentry counter. Only the outermost callback services 78b6, and only when DS:f704 requests it.
+NWO.DLL	21d2	VERIFIED	Far return with 16 bytes of multimedia callback arguments removed.
+NWO.DLL	25ac	VERIFIED	True-color progress pen is COLORREF 0000ffffh (yellow), one pixel wide.
+NWO.DLL	26e3	VERIFIED	Set up the 10 ms Win16 multimedia timer and periodic callback (spoken-help.md).
+NWO.DLL	29b6	STRUCTURE	Alternate epilogue, restores SI and frame pointer and returns. No new subsystem identified.
+NWO.DLL	29ba	VERIFIED	Draw or erase the two seven-pixel pending-change strokes at the text rectangle's lower edge.
+NWO.DLL	29cf	VERIFIED	Compute midpoint and maximum travel: (186 - 7) / 2 truncated to 89 pixels.
+NWO.DLL	29f5	VERIFIED	Read queued audio remaining; center at 300 ten-ms ticks or less, then scale separation up to 1300 ticks.
+NWO.DLL	2a53	VERIFIED	Erase previous strokes by repainting their old one-by-seven rectangles.
+NWO.DLL	2ab9	VERIFIED	Draw a symmetric pair at the old/new center plus or minus the computed integer offset.
+NWO.DLL	2b30	VERIFIED	Read a stable snapshot of the split multimedia tick counter.
+NWO.DLL	2bd2	STRUCTURE	Pump native input and poll virtual keys; translate platform key states into compact internal commands.
+NWO.DLL	2bf4	VERIFIED	Virtual key 10h is Shift. Its down state becomes internal command 5 routed via 53a9.
+NWO.DLL	2c42	VERIFIED	Keys 1 through 7 choose equal 16-bit volume words for both output channels, from 9999h through FFFFh.
+NWO.DLL	2d02	VERIFIED	Submit the selected volume word pair to the waveform device when the value changes.
+NWO.DLL	2d4e	VERIFIED	Redraw the current flavor panel (editor-cues.md). Changed values are throttled to six ticks unless forced.
+NWO.DLL	3014	VERIFIED	Draw the labels cyclically around the centered option using integer row spacing.
+NWO.DLL	309a	VERIFIED	Precompute half-panel color ramps for widths 0..100; the draw path mirrors them about the center.
+NWO.DLL	30d3	VERIFIED	At width zero, use width 1 for the inner seven scanlines, then fall back to neutral gray.
+NWO.DLL	312e	STRUCTURE	Flavor-specific button bitmap redraw helpers follow, using the screen rectangles at DS:1180 onward.
+NWO.DLL	35b6	VERIFIED	Select Title screen (display ID 1).
+NWO.DLL	35cc	VERIFIED	Select Credits screen (display ID 5).
+NWO.DLL	35e4	VERIFIED	Select Editor screen (display ID 2).
+NWO.DLL	35fc	VERIFIED	Select Blank screen (display ID 3).
+NWO.DLL	361c	STRUCTURE	Redraw a specified resource/window rectangle; many editor helpers funnel through here.
+NWO.DLL	37a6	VERIFIED	Initialize selector data and table pointers; called by the isolated selector harness.
+NWO.DLL	39f4	VERIFIED	Normal selection pipeline: draw Form, commit/preview a scripted cursor, refine both sample choices.
+NWO.DLL	3a6c	VERIFIED	Advance the normal or preview cursor. Reuse a preview only if starting state and current settings allow it.
+NWO.DLL	3ba6	VERIFIED	Forward theme skip. Compare normal catalog family tags, then stage cursor for the next ordinary advance.
+NWO.DLL	3cd0	VERIFIED	Backward theme skip. Direction determines the boundary correction before the next advance.
+NWO.DLL	3e9a	VERIFIED	Direction cursor arithmetic, including the fixed-point fraction and first-sample cases.
+NWO.DLL	401e	VERIFIED	Two-stage substitution: families, candidate tags, recent history, and weighted fallback.
+NWO.DLL	478c	STRUCTURE	Playback engine entry from the launcher handoff; sets up the session before the render/control loop.
+NWO.DLL	47a7	VERIFIED	Initialize selector tables, then initialize the playback session before entering the polling loops.
+NWO.DLL	47d8	VERIFIED	Main cooperative loop: service playback, then poll/update cues, then dispatch UI and visualization.
+NWO.DLL	47ec	VERIFIED	Build the next playback-queue entry; branches distinguish normal selection and alternate narration.
+NWO.DLL	4815	VERIFIED	Commit gate: previous PCM decode must be idle (DS:f64e=0) and have no frames remaining (DS:f650=0).
+NWO.DLL	4831	VERIFIED	Clear pending editor-change state and erase its strokes when a new work item is picked for playback.
+NWO.DLL	484b	VERIFIED	Reserve the next of four 14-byte item records at DS:e85a; index = (audible head + queued count) & 3.
+NWO.DLL	4875	VERIFIED	Fetch the next alternate Help ID; convert the one-based byte to a zero-based catalog index.
+NWO.DLL	48d1	STRUCTURE	A saved-record resume path copies 14 bytes from DS:e892, restores the script cursor and derives a restart offset.
+NWO.DLL	4915	VERIFIED	Normal work item gets its sample ID from 39f4 and records the selector's cursor and script pointer.
+NWO.DLL	4932	VERIFIED	Store a predicted audible start time from queued duration plus clock, unless the queue clock is paused.
+NWO.DLL	4981	VERIFIED	On leaving play state, convert all four scheduled start times from absolute ticks to offsets.
+NWO.DLL	49b2	VERIFIED	On return to running output, add the clock back to the four saved relative start times.
+NWO.DLL	49d1	VERIFIED	Compare the multimedia clock to the queued audible timestamp. Start the Help script on that clip, not when its audio is decoded.
+NWO.DLL	4a09	VERIFIED	Raise the audible-item notification consumed by Help at 4ada or real-time Video at 53cf.
+NWO.DLL	4a20	VERIFIED	Poll input and drive editor/Help state; isolated audio-selector tests bypass this OS-dependent path.
+NWO.DLL	4ada	VERIFIED	Advance to the next narration clip's zero-terminated demonstration command list.
+NWO.DLL	4b33	VERIFIED	Compute Help time in tenths of a second from the multimedia clock.
+NWO.DLL	4b75	VERIFIED	Dispatch Help commands: wait, point, press, restore, set preset, or set range.
+NWO.DLL	4c3c	VERIFIED	Write a demo flavor's temporary preset value.
+NWO.DLL	4c5c	VERIFIED	Write a demo flavor's temporary range value.
+NWO.DLL	4cf6	VERIFIED	In the Editor, show pending-change strokes while the pending flag is set and the play state equals 1.
+NWO.DLL	4d8c	VERIFIED	Help-button phase: illuminate while ((tick + 2) & 28h) is zero. This is distinct from the normal idle flash.
+NWO.DLL	4ddc	VERIFIED	Start idle cue only after more than 100 ten-ms ticks since input; the Help state can suppress this branch.
+NWO.DLL	4df8	VERIFIED	Flash gate: (absolute_tick & 78h) == 0, an 80 ms pulse every 1280 ms.
+NWO.DLL	4fd0	VERIFIED	Shared transport gesture: release before 100 clock ticks follows theme skip; a held gesture enters scan.
+NWO.DLL	5084	VERIFIED	While scanning, compare the current clock against the latest audible record's start time. Threshold FAh = 250 ticks.
+NWO.DLL	50b3	VERIFIED	Scan loop: stop, restore the last audible script cursor and pointer, then restart selection with the scan settings.
+NWO.DLL	5117	VERIFIED	Enter scan after one second. Save Direction center and width; force exact Forward (2) or Reverse (4).
+NWO.DLL	51ce	VERIFIED	On scan release, clear the scan flag and restore the prior Direction center and width.
+NWO.DLL	5222	VERIFIED	Short transport gesture requests stopped output before selecting and refilling; this is not an editor parameter change.
+NWO.DLL	5254	VERIFIED	Restore the cursor and script pointer from the most recently started audible record, not the look-ahead cursor.
+NWO.DLL	5288	VERIFIED	Dispatch forward theme skip from the transport path.
+NWO.DLL	528e	VERIFIED	Dispatch backward theme skip from the transport path.
+NWO.DLL	5291	VERIFIED	Return to play state and service playback/UI until the device state reports ready.
+NWO.DLL	530e	VERIFIED	Video selection helper: with a negative argument draw a display using the Video flavor's center/range.
+NWO.DLL	534f	VERIFIED	Video dispatch through the table at 5354. Values 0..4 are Swarm, Title, Editor, Blank, Warp.
+NWO.DLL	5354	VERIFIED	Six little-endian jump targets; editor is target 5378 for index 2 (and also index 5).
+NWO.DLL	5360	VERIFIED	Video branch initializes Swarm.
+NWO.DLL	5366	VERIFIED	Video branch selects the Title screen.
+NWO.DLL	536c	VERIFIED	Video branch selects Blank.
+NWO.DLL	5372	VERIFIED	Video branch initializes Warp.
+NWO.DLL	5378	VERIFIED	Video branch returns to Editor through 652a.
+NWO.DLL	5384	VERIFIED	Main UI dispatcher; first checks keyboard commands, then active real-time, page and mouse state.
+NWO.DLL	53cf	VERIFIED	In real-time mode, consume the audible-item flag and draw another Video choice when mouse buttons are up.
+NWO.DLL	5437	STRUCTURE	Iterate the flavor records to apply mouse-linked setting and range changes.
+NWO.DLL	559e	VERIFIED	Real-time mouse button handling holds the current page during the gesture, services audio, and resolves the target on release.
+NWO.DLL	568e	STRUCTURE	Six near targets for the display dispatch at 5689; the fixed Editor case enters 56ac.
+NWO.DLL	595c	VERIFIED	Route the editor click by column: Flavors, current setting, or transport.
+NWO.DLL	59a2	VERIFIED	Compare user/default settings by swapping the active and comparison editor-context pointers (DS:cc7a and cc7c).
+NWO.DLL	59ba	VERIFIED	Save 236 bytes of editor context before applying defaults. The seven flavor records are 32 bytes each after a 12-byte header.
+NWO.DLL	59ec	VERIFIED	Restore default center and width and clear mouse links on the selected flavor, or on every flavor if Program is selected.
+NWO.DLL	5a38	VERIFIED	Launch Flavors Help: audio list DS:cc94, command list DS:cc9a.
+NWO.DLL	5a5c	VERIFIED	Dispatch current-setting controls including the green arrows, orange range controls, axis links and Help.
+NWO.DLL	5a97	VERIFIED	Held green arrows roll selection cyclically, using a 30-tick (300 ms) delay between steps.
+NWO.DLL	5b5c	VERIFIED	Held orange arrows adjust width one point every three ticks (30 ms) and clamp the width to 0–100.
+NWO.DLL	5c14	VERIFIED	Launch current-setting Help, substituting the active flavor's spoken clip at 5c32.
+NWO.DLL	5c46	VERIFIED	Route the transport column's action by row.
+NWO.DLL	5c8e	VERIFIED	Credits transition's six-entry display dispatch table; fixed case 5 goes to 5cb2.
+NWO.DLL	5cf4	VERIFIED	Launch Transport Help: audio list DS:ce12, command list DS:ce1a.
+NWO.DLL	5d7a	VERIFIED	Credits-to-Editor dispatch table; fixed case 2 goes to 5d9e.
+NWO.DLL	5df2	VERIFIED	Exit preparation dispatch table; fixed case 3 goes to Blank at 5e0a before teardown.
+NWO.DLL	5e24	VERIFIED	Credits memory slot: record clock +100 ticks to separate short recall from held save.
+NWO.DLL	5e5f	VERIFIED	Hold threshold reached; light the slot and invoke settings save unless Help owns input.
+NWO.DLL	5e9e	VERIFIED	Short slot gesture recalls settings instead of saving.
+NWO.DLL	5ec6	VERIFIED	Launch Credits Help and alter slot demonstration according to the native saved-slot count.
+NWO.DLL	5fe4	VERIFIED	Key dispatch routes Up to play/pause, Down to stop, Left to backward transport, Right to forward transport.
+NWO.DLL	5ffc	VERIFIED	Shift toggles exact Hold. Save Direction center/width to DS:eac4/eac6 or restore them if the toggle is armed at DS:eac8.
+NWO.DLL	6048	VERIFIED	Shift sets the pending-change flag; it does not directly flush PCM.
+NWO.DLL	607b	VERIFIED	During the Shift gesture in the Editor, redraw with Direction selected; the native dispatcher restores the prior selection on release.
+NWO.DLL	60d3	VERIFIED	Continue servicing playback while Shift is down rather than toggling on every key poll.
+NWO.DLL	613c	VERIFIED	Redraw a particular control against the saved highlighted coordinate and screen state.
+NWO.DLL	652a	VERIFIED	Restore Editor/Credits context and redraw the relevant control state.
+NWO.DLL	660e	VERIFIED	Blend DS:cc68 highlight color and DS:cc6e base color using the fixed-point weight from 7034.
+NWO.DLL	666c	VERIFIED	Start an alternate narration queue. The third argument points to its timed demonstration commands.
+NWO.DLL	69d0	VERIFIED	Build the full TRI_NWO.prf path using the Windows directory and read or initialize the preference store.
+NWO.DLL	6bc0	VERIFIED	Recall settings from one of five slots at file offset 2 + 34 * slot; unpack the per-flavor controls.
+NWO.DLL	6cca	VERIFIED	Save settings: build one 34-byte record and write it to the numbered preference slot.
+NWO.DLL	6d1f	VERIFIED	Pack seven four-byte flavor values from the live 32-byte editor records.
+NWO.DLL	6d4c	VERIFIED	Calculate the fixed slot offset, two bytes after the preceding header word.
+NWO.DLL	6dc6	VERIFIED	Shared random range draw for category controls; used by playback and display effects.
+NWO.DLL	7034	VERIFIED	Fixed-point circular range weight used for the gradient. The original lookup curve lives at DS:0010.
+NWO.DLL	72a2	VERIFIED	Count incomplete output blocks and undecoded/queued frames; divide by 378 frames per ten-ms tick.
+NWO.DLL	72f8	VERIFIED	KERNEL:_lopen on the staged sound-file name (audio-storage.md).
+NWO.DLL	735e	VERIFIED	Build waveform format. Unshifted case: 37800 Hz, 16-bit, stereo PCM.
+NWO.DLL	73d1	VERIFIED	MMSYSTEM:waveOutOpen via NE ordinal 404.
+NWO.DLL	7402	VERIFIED	Initialize the 60-entry waveOut ring at DS:ecf6. Its capacity is up to three seconds at normal output rate.
+NWO.DLL	7430	VERIFIED	Each waveOut entry holds 1890 unshifted PCM frames, or 50 ms at 37800 Hz.
+NWO.DLL	75a0	VERIFIED	Stop/reset path: wait for outstanding decode, reset wave output, and clear or recycle queued buffer headers.
+NWO.DLL	7605	VERIFIED	MMSYSTEM:waveOutWrite via NE ordinal 408.
+NWO.DLL	7648	VERIFIED	Apply requested output state (0 stop/reset, 1 play, 2 pause); feed work to the PCM pump.
+NWO.DLL	76c4	VERIFIED	Pause path resets device output, then marks buffered waveform data for reuse.
+NWO.DLL	7740	VERIFIED	Compute actual ready duration excluding undecoded frames. At least 100 ticks of ready audio permits play state during refill.
+NWO.DLL	77db	VERIFIED	MMSYSTEM:waveOutWrite via NE ordinal 408.
+NWO.DLL	7820	VERIFIED	Alternate audio table lookup: frame count DS:1010, start chunk DS:1078.
+NWO.DLL	7842	VERIFIED	Normal audio table lookup: 32-byte records, start chunk +6, frame count +10.
+NWO.DLL	78d4	STRUCTURE	Standalone LEAVE/RET epilogue after the indirect transfer; reachability not established.
+NWO.DLL	79a6	VERIFIED	Translate frame position to 56-frame compressed blocks; multiply start chunk by 18 blocks.
+NWO.DLL	79f1	VERIFIED	KERNEL:_llseek to translated offset in NWO.SND.
+NWO.DLL	7a04	VERIFIED	KERNEL:_hread of compressed audio into the decode buffer.
+NWO.DLL	7a9e	VERIFIED	MMSYSTEM:waveOutWrite via NE ordinal 408.
+NWO.DLL	7b3e	VERIFIED	Unshifted stereo predictor loop. Two prior samples per channel, fixed-point coefficients, signed saturation.
+NWO.DLL	7d55	STRUCTURE	End of verified unshifted decode path; further output-mode cases have not been compared end to end.
+NWO.DLL	8f10	STRUCTURE	Far entry with Win16 library-style arguments and a 10-byte stack cleanup.
+NWO.DLL	8f2e	STRUCTURE	Trailing bytes ca 02 00 decode as RETF 2 if entered here. No entry or caller established, so not treated as confirmed code.

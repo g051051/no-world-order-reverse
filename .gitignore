@@ -1,0 +1,16 @@
+/originals/
+/evidence/
+/work/
+/ghidra-projects/
+*.gpr
+*.rep/
+
+__pycache__/
+
+/dist/
+
+# Local copies from the original Windows CD, wherever staged.
+/game/
+[nN][wW][oO].[dD][lL][lL]
+[nN][wW][oO].[sS][nN][dD]
+[nN][wW][oO].[eE][xX][eE]

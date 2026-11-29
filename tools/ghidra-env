@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+GHIDRA_HOME=${NWO_GHIDRA_HOME:-"$HOME/opt/nwo/ghidra_12.2_PUBLIC"}
+JAVA_HOME=${NWO_JAVA_HOME:-"$HOME/opt/nwo/temurin-25.0.5.1+2"}
+if [ ! -x "$JAVA_HOME/bin/java" ] || [ ! -x "$GHIDRA_HOME/ghidraRun" ]; then
+  printf 'Ghidra 12.2 or Java 25 not found. See docs/toolchain.md.\n' >&2
+  exit 1
+fi
+PATH="$JAVA_HOME/bin:$PATH"
+export JAVA_HOME PATH

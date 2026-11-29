@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>No World Order</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/original.css">
+  <script defer src="/live.js"></script>
+  <script defer src="/app.js"></script>
+  <script defer src="/video.js"></script>
+  <script defer src="/original.js"></script>
+</head>
+<body>
+<main>
+  <header id="browser-header">
+    <p class="eyebrow">NWO.SND / WINDOWS CD</p>
+    <h1>Sample Browser</h1>
+    <p id="summary">Reading the sample catalog…</p>
+  </header>
+  <button id="open-original" type="button" hidden>Main player</button>
+  <section id="original-interface" aria-label="Original No World Order interface" hidden>
+    <div id="original-screen"></div>
+    <p id="original-intro-hint">Click the title to open the player and enable sound if needed.</p>
+    <audio id="original-narration" preload="none" hidden></audio>
+    <p id="original-now"></p>
+    <p id="original-status" role="status"></p>
+    <div id="original-tools">
+      <button type="button" id="original-return">Sample browser</button>
+      <button type="button" id="original-realtime" aria-describedby="original-video-hint">Enter real-time mode</button>
+      <button type="button" id="original-stop-help" hidden>Stop spoken help</button>
+      <button type="button" id="original-save" hidden>Save settings to a slot</button>
+    </div>
+    <p id="original-video-hint" hidden></p>
+  </section>
+  <section id="browser-deck" class="deck" aria-label="Sample player">
+    <h2>Program playback</h2>
+    <p id="program-info">Choose presets before Play program, or use Play live to change them between samples. Tempo and Mood select tagged samples, not playback speed.</p>
+    <div class="filters program-controls">
+      <label>Program
+        <select id="program" disabled></select>
+      </label>
+      <label>Program range (live)
+        <select id="program-range" disabled></select>
+      </label>
+      <label>Direction
+        <select id="direction" disabled></select>
+      </label>
+      <label>Direction range (live)
+        <select id="direction-range" disabled aria-describedby="direction-range-help"></select>
+      </label>
+      <label>Mix preset
+        <select id="mix" disabled><option value="">Selected program</option></select>
+      </label>
+      <label>Mix range
+        <select id="mix-range" disabled></select>
+      </label>
+      <label>Tempo preset
+        <select id="tempo" disabled><option value="">Selected program</option></select>
+      </label>
+      <label>Tempo range
+        <select id="tempo-range" disabled aria-describedby="tempo-range-help">
+          <option value="0">Exact</option>
+          <option value="25">Narrow</option>
+          <option value="50">Medium</option>
+          <option value="75">Wide</option>
+          <option value="100">Any</option>
+        </select>
+      </label>
+      <label>Mood preset
+        <select id="mood" disabled><option value="">Selected program</option></select>
+      </label>
+      <label>Mood range
+        <select id="mood-range" disabled></select>
+      </label>
+      <label>Form
+        <select id="form" disabled aria-describedby="form-help"></select>
+      </label>
+      <label>Form range (live)
+        <select id="form-range" disabled></select>
+      </label>
+      <label id="weighted-control" class="check-control">
+        <input id="weighted" type="checkbox" disabled> Allow partial Tempo/Mood matches
+      </label>
+      <label id="reference-control" class="check-control" hidden>
+        <input id="reference" type="checkbox"> Run original Win16 DLL for comparison (applies when playback starts)
+      </label>
+      <button id="play-program" type="button" disabled>Play program</button>
+      <button id="play-live" type="button" disabled>Play live</button>
+      <button id="live-pause" type="button" hidden>Pause live</button>
+      <button id="previous" type="button" disabled>Previous</button>
+      <button id="next" type="button" disabled>Next</button>
+      <button id="stop-program" type="button" disabled>Stop</button>
+    </div>
+    <p id="direction-range-help">Widen Direction in Play live to vary movement and wrap at program ends.</p>
+    <p id="tempo-range-help">Faster (126 bpm) uses at least Narrow because the disc has no exact matches.</p>
+    <p id="form-help">Form guides Tempo or Mood substitutions; it leaves scripted steps alone when no substitution is needed.</p>
+    <div>
+      <h2 id="selection">No sample selected</h2>
+      <p id="fit" hidden></p>
+      <p id="details">Choose a row to play it.</p>
+    </div>
+    <audio id="player" controls preload="none" aria-label="Sample or program playback"></audio>
+    <p id="playback" role="status"></p>
+  </section>
+  <section id="browser-catalog" class="catalog" aria-labelledby="catalog-title">
+    <h2 id="catalog-title">Catalog <span id="count" aria-live="polite"></span></h2>
+    <div class="filters">
+      <label>Table
+        <select id="table"><option value="normal">Normal</option><option value="alternate">Alternate</option></select>
+      </label>
+      <label>Sample number
+        <input id="search" type="search" inputmode="numeric" placeholder="e.g. 488" autocomplete="off">
+      </label>
+      <label>Order
+        <select id="order"><option value="id">Sample number</option><option value="disk">File position</option><option value="length">Duration</option></select>
+      </label>
+    </div>
+    <div class="scroll" tabindex="0" aria-label="Scrollable sample list">
+      <table>
+        <thead><tr><th scope="col">Sample</th><th scope="col">Duration</th><th scope="col">Start chunk</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" hidden>No matching samples.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

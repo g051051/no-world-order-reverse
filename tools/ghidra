@@ -1,0 +1,3 @@
+#!/bin/sh
+. "$(dirname -- "$0")/ghidra-env"
+exec "$GHIDRA_HOME/ghidraRun" "$@"
