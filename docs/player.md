@@ -9,10 +9,18 @@ Use a current browser with Web Audio and module service workers. Chrome
 on Linux has been tested; Firefox versions before 147 lack module service
 workers. The hosted player requires no installation.
 
-Select `NWO.DLL` and `NWO.SND` together from your matching Windows CD.
-Select the optional `NWO.EXE` in the same picker to enable the original
-interface. File names are case-insensitive. The player reads your files on
-your device and does not upload them. Pick the files again after refreshing.
+In a supported browser, use **Choose and remember CD folder** and select
+the folder containing `NWO.DLL`, `NWO.SND`, and optionally `NWO.EXE` for
+the original interface. On your next visit the player opens directly if
+the browser still grants access. If it asks for permission again, click
+**Reconnect CD folder**. If files moved or went missing, choose their
+current folder. **Forget CD files** returns to the chooser and clears the
+saved folder without changing the original files or your Credits slots.
+
+You can also select the individual files together for one visit. Use that
+option in browsers without folder access. File names are case-insensitive.
+Your CD files are read on your device, never uploaded or copied into site
+storage. Only the folder reference is remembered.
 
 ## Which files are supported?
 
@@ -39,8 +47,8 @@ The installer, welcome movie, Windows system files, and the Video for Windows ad
 ## Using the player
 
 Playback starts with TR-I in live mode as soon as the browser allows it.
-With the matching `NWO.EXE`, the original title stays on screen until you
-click it to open the main player. If autoplay was blocked, that click
+With the matching `NWO.EXE`, a new selection shows the original title until
+you click it. A remembered selection opens the main player directly. If autoplay was blocked, that click
 also starts the music. Without `NWO.EXE`, the sample browser opens directly;
 use **Start audio** if your browser blocks playback.
 

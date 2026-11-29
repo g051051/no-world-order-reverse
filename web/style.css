@@ -53,3 +53,9 @@ button:disabled { opacity: .45; cursor: default; text-decoration: none; }
 #program-info { color: #b7c3c9; margin-top: .3rem; }
 
 audio[hidden] { display: none; }
+
+.folder-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+.folder-actions button { border: 1px solid #52646c; border-radius: .3rem; padding: .5rem .65rem; margin-top: .75rem; }
+#forget-files { display: block; margin-bottom: .45rem; }
+#forget-files[hidden] { display: none; }
+#media-notice:not(:empty) { color: #ffd291; margin-bottom: .45rem; }

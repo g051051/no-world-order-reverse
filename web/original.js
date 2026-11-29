@@ -59,7 +59,7 @@ document.addEventListener("nwo-ready", ({detail}) => {
   const backgrounds = {title: 0x6f9, editor: 0x707, credits: 0x715};
   let active = 0;
   let page = "editor";
-  let intro = true;
+  let intro = !detail.returning;
   let video = "Editor";
   let videoWidth = 0;
   let videoSeed = 1;
@@ -942,6 +942,6 @@ document.addEventListener("nwo-ready", ({detail}) => {
   new MutationObserver(() => {
     if (!view.hidden && playbackStatus.textContent) note(playbackStatus.textContent);
   }).observe(playbackStatus, {childList: true});
-  view.setAttribute("data-intro", "");
-  openView("title");
+  view.toggleAttribute("data-intro", intro);
+  openView(intro ? "title" : "editor");
 });

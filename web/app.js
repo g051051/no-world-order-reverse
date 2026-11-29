@@ -279,7 +279,7 @@ async function startLive({automatic = false, continuous = !byId("original-interf
   session.gain.gain.value = player.muted ? 0 : player.volume;
   live = session;
   updateButtons();
-  status.textContent = waitingForGesture ? "If audio has not started, use Start audio." : "Buffering live playback…";
+  status.textContent = waitingForGesture ? "If audio has not started, use Play/Pause or Start audio." : "Buffering live playback…";
   try {
     await context.resume();
     if (live === session) {

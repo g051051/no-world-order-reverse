@@ -45,7 +45,7 @@ def call(method, params):
             return result['result']
 
 mode = sys.argv[3] if len(sys.argv) > 3 else "blocked"
-assert mode in {"blocked", "allowed", "no-art"}
+assert mode in {"blocked", "allowed", "no-art", "remember"}
 
 
 def evaluate(expression, *, gesture=False):
@@ -80,6 +80,25 @@ def click(selector):
                                          "button": "left", "clickCount": 1})
 
 
+if mode == "remember":
+    # Headless Chrome cannot operate the OS directory dialog. Substitute a
+    # real, serializable origin-private directory handle and simulate the
+    # permission UI. The application's IndexedDB and media worker stay real.
+    call("Page.enable", {})
+    call("Page.addScriptToEvaluateOnNewDocument", {"source": """
+      Object.defineProperty(window, 'showDirectoryPicker', {configurable: true, value: async () =>
+        (await navigator.storage.getDirectory()).getDirectoryHandle('test-disc', {create: true})});
+      Object.defineProperties(FileSystemHandle.prototype, {
+        queryPermission: {configurable: true, value: async () =>
+          localStorage.getItem('test-permission') || 'granted'},
+        requestPermission: {configurable: true, value: async () => {
+          if (!navigator.userActivation.isActive) throw Error('Permission needs a click');
+          if (localStorage.getItem('test-reject') === 'yes') return 'denied';
+          localStorage.setItem('test-permission', 'granted');
+          return 'granted';
+        }}
+      });
+    """})
 call("Page.navigate", {"url": page})
 host_files = sys.argv[4:]
 wait_for('Boolean(document.querySelector("#local-files:enabled"))', 'File picker did not become available')
@@ -103,6 +122,80 @@ call("Emulation.clearDeviceMetricsOverride", {})
 print("Chrome verified the larger file picker on desktop and a 320px viewport, and the GitHub link.")
 document = call("DOM.getDocument", {})["root"]["nodeId"]
 picker = call("DOM.querySelector", {"nodeId":document, "selector":"#local-files"})["nodeId"]
+if mode == "remember":
+    evaluate("""(() => {
+      const input = document.querySelector('#local-files');
+      input.addEventListener('change', event => event.stopImmediatePropagation(),
+        {capture: true, once: true});
+    })()""")
+    call("DOM.setFileInputFiles", {"nodeId": picker, "files": host_files})
+    evaluate("""(async () => {
+      const root = await showDirectoryPicker();
+      for (const file of document.querySelector('#local-files').files) {
+        const handle = await root.getFileHandle(file.name.toLowerCase(), {create: true});
+        const stream = await handle.createWritable();
+        // Only the size matters for catalog validation. Do not copy the music.
+        if (file.name.toLowerCase() === 'nwo.snd') await stream.truncate(file.size);
+        else await stream.write(file);
+        await stream.close();
+      }
+    })()""")
+    click("#choose-folder")
+    wait_for("document.querySelector('#original-screen').dataset.page === 'title'",
+             "First remembered selection did not open the title")
+    call("Page.reload", {})
+    wait_for("document.querySelector('#original-screen').dataset.page === 'editor'",
+             "Remembered folder did not reopen the player directly")
+    click("#forget-files")
+    wait_for("!document.querySelector('#local-files').disabled",
+             "Forgetting an active remembered selection did not return to the chooser")
+    assert evaluate("document.querySelector('#reconnect-folder').hidden")
+    click("#choose-folder")
+    wait_for("document.querySelector('#original-screen').dataset.page === 'title'",
+             "Choosing a new folder after forgetting did not reopen the title")
+    evaluate("localStorage.setItem('test-permission', 'prompt')")
+    call("Page.reload", {})
+    wait_for("!document.querySelector('#reconnect-folder').hidden",
+             "Permission was not prompted on return")
+    assert evaluate("document.querySelector('#original-interface').hidden")
+    evaluate("localStorage.setItem('test-reject', 'yes')")
+    click("#reconnect-folder")
+    wait_for("!document.querySelector('#local-files').disabled",
+             "Denial did not return to chooser")
+    assert evaluate("document.querySelector('#original-interface').hidden")
+    evaluate("localStorage.removeItem('test-reject')")
+    click("#reconnect-folder")
+    wait_for("document.querySelector('#original-screen').dataset.page === 'editor'",
+             "Reconnect did not reopen the player")
+    evaluate("(async () => (await showDirectoryPicker()).removeEntry('nwo.snd'))()")
+    call("Page.reload", {})
+    wait_for("document.querySelector('#media-status').textContent.includes('could not be opened')",
+             "Missing media was not detected")
+    assert evaluate("document.querySelector('#original-interface').hidden")
+    click("#forget-files")
+    wait_for("document.querySelector('#media-status').textContent === 'CD files cleared.'",
+             "The remembered selection was not cleared")
+    call("Page.reload", {})
+    wait_for("!document.querySelector('#local-files').disabled",
+             "Chooser did not return after forgetting")
+    assert evaluate("document.querySelector('#reconnect-folder').hidden")
+    assert evaluate("document.querySelector('#original-interface').hidden")
+    # Exercise clear from an active player through the individual-files path
+    # and confirm that this fallback never adds a saved folder.
+    document = call("DOM.getDocument", {})["root"]["nodeId"]
+    picker = call("DOM.querySelector", {"nodeId": document, "selector": "#local-files"})["nodeId"]
+    call("DOM.setFileInputFiles", {"nodeId": picker, "files": host_files})
+    wait_for("document.querySelector('#original-screen').dataset.page === 'title'",
+             "Individual-files fallback did not open the title")
+    click("#forget-files")
+    wait_for("!document.querySelector('#local-files').disabled",
+             "Forgetting from the player did not reload the chooser")
+    assert evaluate("document.querySelector('#reconnect-folder').hidden")
+    assert evaluate("document.querySelector('#original-interface').hidden")
+    print("Chrome verified remembered-folder startup, denied and granted reconnect, missing media, "
+          "and clearing back to the chooser.")
+    sys.exit()
+
 call("DOM.setFileInputFiles", {"nodeId":picker, "files":host_files})
 wait_for('document.querySelector("#local-files").hidden || (!document.querySelector("#local-files").disabled '
          '&& !!document.querySelector("#media-status").textContent)', "File loading stalled")

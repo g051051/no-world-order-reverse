@@ -20,7 +20,11 @@
     <h1>No World Order</h1>
     <p>Choose <strong>NWO.DLL</strong> and <strong>NWO.SND</strong> from the Windows CD.
       Add <strong>NWO.EXE</strong> for the original interface. Your files stay on this device.</p>
-    <label class="media-picker" for="local-files">Windows CD files</label>
+    <div class="folder-actions">
+      <button id="reconnect-folder" type="button" hidden>Reconnect CD folder</button>
+      <button id="choose-folder" type="button" hidden>Choose and remember CD folder</button>
+    </div>
+    <label class="media-picker" for="local-files">Choose individual CD files for this visit</label>
     <input type="file" id="local-files" multiple disabled>
     <p id="media-status" role="status">Preparing the browser player…</p>
     <noscript>JavaScript is required for browser playback.</noscript>
@@ -131,6 +135,8 @@
     </div>
   </section>
   <footer class="project-links">
+    <button id="forget-files" type="button" hidden>Forget CD files</button>
+    <p id="media-notice" role="status"></p>
     <a id="project-repo" href="https://github.com/g051051/no-world-order-reverse" target="_blank" rel="noopener">Project on GitHub</a>
   </footer>
 </main>

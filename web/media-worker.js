@@ -47,6 +47,12 @@ async function serve(event, url) {
   }
 }
 
+self.addEventListener("message", event => {
+  if (event.source?.type === "window" && event.data?.type === "nwo-forget-files") {
+    sessions.delete(`${event.source.id}:${event.data.id}`);
+  }
+});
+
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (url.origin === self.location.origin && url.pathname.startsWith(prefix)) {
