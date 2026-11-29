@@ -6,12 +6,16 @@ the original title, editor, and spoken Help controls. Nothing needs to be
 installed or run locally. The selected files are not uploaded. Refreshing
 the page clears the selection; pick the files again to resume.
 
-The site requires HTTPS (or localhost for development) and a browser with
-Web Audio and service workers. If the browser blocks autoplay, click the
-title or use **Start audio**. Use **Sample browser** and **Main player** to
-switch views without restarting playback. The Python ZIP remains available
-as a separate option and still includes the optional Win16 reference selector
-for research; the browser version uses the portable selection rules.
+The site requires HTTPS (or localhost for development) and a current browser
+with Web Audio and module service workers. The browser-only player was tested
+in Chrome on Linux. Firefox versions before 147 lack
+[module service workers](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/147#apis).
+
+If the browser blocks autoplay, click the title or use **Start audio**. Use
+**Sample browser** and **Main player** to switch views without restarting
+playback. The Python ZIP remains available as a separate option and still
+includes the optional Win16 reference selector for research; the browser
+version uses the portable selection rules.
 
 ## Preview and test
 
