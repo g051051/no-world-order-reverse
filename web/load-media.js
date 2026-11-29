@@ -66,7 +66,7 @@
       const result = await reply.json();
       panel.hidden = !result.warning;
       message.textContent = result.warning;
-      picker.hidden = true;
+      picker.hidden = picker.labels[0].hidden = true;
       document.getElementById("browser-header").hidden = deck.hidden = catalog.hidden = false;
       resolveCatalog(result);
     } catch (error) {

@@ -22,6 +22,20 @@ label { display: grid; gap: .24rem; color: #bdcbd0; font-size: .82rem; }
 input, select, button { font: inherit; }
 input, select { border: 1px solid #52646c; color: #edf4f5; border-radius: .3rem; background: #11191d; padding: .42rem .6rem; }
 input { width: 10rem; }
+.media-picker:not([hidden]) { display: block; margin: .75rem 0 .35rem; color: inherit; font-size: 1rem; }
+#local-files { width: min(100%, 27rem); min-height: 3rem; padding: .4rem; }
+#local-files::file-selector-button {
+  margin-inline-end: .6rem;
+  border: 1px solid #52646c;
+  border-radius: .3rem;
+  padding: .45rem .65rem;
+  background: #24343a;
+  color: #edf4f5;
+  font: inherit;
+}
+#local-files:enabled::file-selector-button { cursor: pointer; }
+.project-links { margin-top: 1rem; }
+.project-links a { color: #b0f1d0; text-underline-offset: .2em; }
 .scroll { max-height: min(54vh, 34rem); overflow: auto; border: 1px solid #374a51; border-radius: .4rem; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: .4rem .65rem; white-space: nowrap; }

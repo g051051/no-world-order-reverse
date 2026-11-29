@@ -83,6 +83,24 @@ def click(selector):
 call("Page.navigate", {"url": page})
 host_files = sys.argv[4:]
 wait_for('Boolean(document.querySelector("#local-files:enabled"))', 'File picker did not become available')
+assert evaluate("""(() => {
+  const picker = document.querySelector("#local-files");
+  const link = document.querySelector("#project-repo");
+  return getComputedStyle(picker).fontSize === "16px"
+    && picker.offsetWidth >= 400 && picker.offsetHeight >= 48
+    && link.getBoundingClientRect().height > 0 && link.target === "_blank"
+    && link.href === "https://github.com/g051051/no-world-order-reverse";
+})()"""), "File picker is too small or the GitHub link is missing"
+call("Emulation.setDeviceMetricsOverride", {"width": 320, "height": 640,
+                                           "deviceScaleFactor": 1, "mobile": True})
+wait_for("""(() => {
+  const picker = document.querySelector("#local-files");
+  const bounds = picker.getBoundingClientRect();
+  return window.innerWidth === 320 && bounds.width >= 220 && bounds.right <= 320
+    && document.documentElement.scrollWidth === 320;
+})()""", "File picker does not fit a narrow viewport")
+call("Emulation.clearDeviceMetricsOverride", {})
+print("Chrome verified the larger file picker on desktop and a 320px viewport, and the GitHub link.")
 document = call("DOM.getDocument", {})["root"]["nodeId"]
 picker = call("DOM.querySelector", {"nodeId":document, "selector":"#local-files"})["nodeId"]
 call("DOM.setFileInputFiles", {"nodeId":picker, "files":host_files})
