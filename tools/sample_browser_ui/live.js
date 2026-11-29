@@ -1,5 +1,7 @@
 "use strict";
 
+const mediaPath = window.nwoMediaPath ?? (path => path);
+
 // Windows CD waveOut ring: 60 blocks of 1,890 frames at 37,800 Hz.
 // For a sample that ends inside a block, selection can happen when that
 // block becomes writable, before the corresponding audio is heard.
@@ -87,7 +89,7 @@ class LivePlayback {
       && (instant || !anchor || anchor === this.current || this.queue.includes(anchor));
 
     try {
-      const response = await fetch(`/live/${settingsPath}.json${query}`);
+      const response = await fetch(mediaPath(`/live/${settingsPath}.json${query}`));
       if (!response.ok) throw Error("Live selection failed");
       const step = await response.json();
       if (!active()) return;
@@ -181,7 +183,7 @@ class LivePlayback {
 
   async load(sample) {
     if (this.cached?.sample === sample) return this.cached.buffer;
-    const response = await fetch(`/audio/normal/${sample}.wav`);
+    const response = await fetch(mediaPath(`/audio/normal/${sample}.wav`));
     if (!response.ok) throw Error("Sample unavailable");
     const buffer = await this.context.decodeAudioData(await response.arrayBuffer());
     if (!this.closed) this.cached = {sample, buffer};

@@ -65,7 +65,7 @@ function showSelection(kind, item) {
 function playSource(url) {
   const currentRequest = ++request;
   status.textContent = "";
-  player.src = url;
+  player.src = mediaPath(url);
   player.play().catch((error) => {
     if (error.name === "AbortError" || currentRequest !== request) return;
     status.textContent = "Playback did not start. Try the player’s Play button.";
@@ -218,7 +218,7 @@ playProgram.addEventListener("click", async () => {
   }
   let plan;
   try {
-    const response = await fetch(`/plan/${path}.json`);
+    const response = await fetch(mediaPath(`/plan/${path}.json`));
     if (!response.ok) throw new Error("Program plan unavailable");
     plan = await response.json();
   } catch (_) {
@@ -362,10 +362,10 @@ table.addEventListener("change", render);
 order.addEventListener("change", render);
 search.addEventListener("input", render);
 
-fetch("/catalog.json").then((response) => {
+(window.nwoCatalogReady ?? fetch("/catalog.json").then((response) => {
   if (!response.ok) throw new Error("Catalog unavailable");
   return response.json();
-}).then((data) => {
+})).then((data) => {
   catalog = data;
   for (const [index, program] of data.programs.entries()) {
     programSelect.add(new Option(`${program.name} (${program.samples.length} steps)`, String(index)));

@@ -81,6 +81,16 @@ def click(selector):
 
 
 call("Page.navigate", {"url": page})
+host_files = sys.argv[4:]
+if host_files:
+    wait_for('Boolean(document.querySelector("#local-files:enabled"))', 'File picker did not become available')
+    document = call("DOM.getDocument", {})["root"]["nodeId"]
+    picker = call("DOM.querySelector", {"nodeId":document, "selector":"#local-files"})["nodeId"]
+    call("DOM.setFileInputFiles", {"nodeId":picker, "files":host_files})
+    wait_for('document.querySelector("#local-files").hidden || (!document.querySelector("#local-files").disabled '
+             '&& !!document.querySelector("#media-status").textContent)', "File loading stalled")
+    assert evaluate('document.querySelector("#local-files").hidden'), evaluate('document.querySelector("#media-status").textContent')
+
 wait_for('document.querySelectorAll("#rows tr").length === 933 && Boolean(live)',
          "Catalog or startup live session missing")
 if mode == "no-art":
@@ -149,3 +159,34 @@ assert evaluate("live?.scanDirection === null"), "Mouse release did not end held
 assert evaluate("!live.request?.instant"), "Mouse release triggered an extra theme skip"
 evaluate('document.getElementById("art-stop").click()')
 print("Chrome verified a physical hold and release on the blue Forward button.")
+
+if host_files and os.environ.get("NWO_WEB_PARITY"):
+    print(evaluate(Path(__file__).with_name("web_parity.js").read_text()))
+    evaluate('document.querySelector("#art-help-0").click()', gesture=True)
+    wait_for('!document.querySelector("#original-narration").paused && '
+             'document.querySelector("#original-narration").currentTime > 0', "Spoken Help audio did not play")
+    click("#original-stop-help")
+    click("#original-return")
+    evaluate('directionSelect.value = "2"; directionRange.value = "0"; '
+             'document.querySelector("#play-program").click()', gesture=True)
+    wait_for('!player.paused && player.currentTime > 0 && player.duration > 35', "Fixed program did not play")
+    evaluate("player.currentTime = 35")
+    wait_for('!player.seeking && player.currentTime >= 35 && queue.position > 0', "Fixed program seek failed")
+    evaluate('document.querySelector("#table").value = "alternate"; '
+             'document.querySelector("#table").dispatchEvent(new Event("change")); '
+             'document.querySelector("#rows button").click()', gesture=True)
+    wait_for('!player.paused && player.currentTime > 0 && selected.kind === "alternate"', "Alternate sample did not play")
+    print("Chrome verified spoken Help, fixed program audio, seeking, and alternate sample audition.")
+    evaluate("""(async () => {
+      player.pause();
+      const base = "/live/0.json";
+      const step = await (await fetch(mediaPath(base))).json();
+      window.resumePath = mediaPath(base + "?" + new URLSearchParams({state: step.selectorState, continuous: 1}));
+      window.expectedNext = await (await fetch(resumePath)).text();
+    })()""")
+    call("ServiceWorker.enable", {})
+    call("ServiceWorker.stopAllWorkers", {})
+    assert evaluate("fetch(resumePath).then(r => r.text()).then(text => text === expectedNext)"), (
+        "Restarted worker did not recover local files and the selector cursor"
+    )
+    print("Chrome verified local file access and live cursor recovery after a worker restart.")

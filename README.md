@@ -31,6 +31,10 @@ The release candidate was tested in Chrome on Linux. Native Windows and
 macOS launches have not been verified. The player does not emulate the Win16
 startup sequence or the reduced-quality modes for legacy sound cards.
 
+A [browser-only edition](docs/web-player.md) also runs from a static website
+with a file picker instead of Python. See that guide for local preview,
+compatibility, and release-only Pages publishing.
+
 ## Explore the reverse engineering
 
 - [Original design and implementation](docs/original-design.md): how the

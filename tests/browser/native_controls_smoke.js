@@ -77,7 +77,7 @@
   // Force distinguishable responses so the test does not depend on an
   // arbitrary native visual draw choosing the same mode twice.
   let draws = 0;
-  window.fetch = (url, ...rest) => String(url).startsWith('/video-choice/')
+  window.fetch = (url, ...rest) => String(url).includes('/video-choice/')
     ? Promise.resolve(new Response(JSON.stringify({choice: [0, 4][draws++ % 2], seed: draws + 1})))
     : originalFetch(url, ...rest);
   $('art-flavor-video').click();

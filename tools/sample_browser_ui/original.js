@@ -51,7 +51,7 @@ document.addEventListener("nwo-ready", ({detail}) => {
   let idleTimer, idleTarget;
   const pointer = {x: .5, y: .5};
   const note = (text) => { message.textContent = text; };
-  const art = (id) => `/art/${id.toString(16)}.bmp`;
+  const art = (id) => mediaPath(`/art/${id.toString(16)}.bmp`);
   const controls = () => ["program", "program-range", "direction", "direction-range", "form", "form-range", "tempo", "tempo-range",
     "mood", "mood-range", "mix", "mix-range"].map(byId);
   const setControl = (select, value) => {
@@ -424,10 +424,10 @@ document.addEventListener("nwo-ready", ({detail}) => {
       const path = `/help/${name}${argument === null ? "" : "/" + argument}`;
       // Request the demo before starting the audio, so its first cue is
       // available without waiting for a second request after playback starts.
-      const demo = fetch(path + ".json").then(response => response.ok ? response.json() : null)
+      const demo = fetch(mediaPath(path + ".json")).then(response => response.ok ? response.json() : null)
         .then(clips => { if (clips && narration === request) animateDemo(request, clips); })
         .catch(() => {});
-      narrationPlayer.src = path + ".wav";
+      narrationPlayer.src = mediaPath(path + ".wav");
       await narrationPlayer.play();
       await demo;
     } catch (_) {
@@ -686,7 +686,7 @@ document.addEventListener("nwo-ready", ({detail}) => {
     let choice = video;
     if (videoWidth) {
       try {
-        const response = await fetch(`/video-choice/${videoChoices.indexOf(video)}/${videoWidth}/${videoSeed}.json`);
+        const response = await fetch(mediaPath(`/video-choice/${videoChoices.indexOf(video)}/${videoWidth}/${videoSeed}.json`));
         if (!response.ok) throw Error("Could not choose a Video mode");
         const result = await response.json();
         if (!realTime || current !== videoEpoch) return;
