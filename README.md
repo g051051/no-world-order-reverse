@@ -19,6 +19,13 @@ fingerprints, and controls. To try a checkout locally, follow the
 [preview instructions](docs/web-player.md). The static site lives in
 `web/` and needs no build step.
 
+## Other ways to play
+
+- **64-bit Windows:** The original Windows release still runs on modern
+  64-bit Windows with [otvdm (winevdm)](https://mendelson.org/otvdm.html).
+- **Internet Archive:** [Play the original Windows release in your browser](https://archive.org/details/no-world-order-windows)
+  using the Archive's emulator.
+
 ## Explore the reverse engineering
 
 - [Original design and implementation](docs/original-design.md): how the
