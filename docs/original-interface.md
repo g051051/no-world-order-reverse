@@ -14,7 +14,8 @@ The verified `NWO.EXE` SHA-256 is
 `e955bd004a3046e42d2136cbf3e388c0590c4fffac16bbceacd6e55be7baa4e8`.
 Its Win16 NE resource table holds 144 bitmap resources: 72 original
 24-bit DIBs paired with indexed versions. This view wraps the 24-bit
-resources in BMP file headers and serves them from memory over loopback.
+resources in BMP file headers and displays them through the browser's
+service worker without uploading them.
 The 640×480 title, editor, and credits bitmap IDs are 0x6f9, 0x707,
 and 0x715. Button art comes from the same resource table. Control
 rectangles were mapped against the full-size bitmaps and the original

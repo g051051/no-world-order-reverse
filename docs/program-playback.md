@@ -41,10 +41,10 @@ substitutions, tempo changes, fades, or original transitions.
 With Direction set to Forward, leave Mix, Tempo, and Mood on the options
 labeled with the selected program’s name to hear this exact order. The optional [Mix preset](mix-selection.md) can substitute samples before playback.
 
-The server exposes a program as one seekable WAV stream. One header describes
+The service worker builds a seekable WAV stream inside the browser. One header describes
 the total frame count, followed by each decoded sample's PCM in script order
-with no added silence or per-sample headers. HTTP byte ranges locate samples
-with cumulative frame counts; decoding stays on demand rather than assembling
+with no added silence or per-sample headers. For a byte-range request, it
+locates the first sample using cumulative frame counts; decoding stays on demand rather than assembling
 the whole program. The browser's playhead uses the same boundaries to show
 the current sample and to implement Previous/Next. Any silence or abrupt cut
 already in the samples is unchanged. No game assets, screenshots, or decoded
@@ -52,19 +52,11 @@ audio are bundled.
 
 ## Verification
 
-Run `python3 -m unittest discover -s tests -v` for the decoder, program
-parser, and HTTP range tests. With the original local DLL and SND, a headless
-Chrome run checked the menu against all five scripts, played the opening
-TR-I entries, and verified Previous, Next, Stop, and return to single-sample
-playback. A short in-memory sequence also exercised an immediate repeat and
-stopping after the final sample. This did not require physical audio output
-or waiting through all five programs in real time.
-
-The continuous-stream check used the real TR-I program in Chrome. It crossed
-a boundary without waiting, stalling, seeking, or opening a new source, then
-tested Previous/Next, seeking to the final entry, completion, Stop, and
-individual sample playback. Unit tests check exact PCM concatenation, repeats,
-and byte ranges across sample boundaries.
+Run `tests/browser/check_web.sh /path/to/windows-cd-files` on Linux with
+Chrome. It starts a fixed program, seeks into it, and switches to an
+individual alternate sample. The test also checks that requests for local
+media never reach the static server. It doesn't require a physical audio
+device or play through all five programs in real time.
 
 ## Switching producers during playback
 

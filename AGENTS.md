@@ -39,7 +39,8 @@ and small, reviewable changes, not a full Win16 emulator.
 
 - Use owned, matching Windows CD files read-only; see
   [the player guide](docs/player.md) for fingerprints. Do not weaken media
-  verification, serve raw original files, or bind the player beyond loopback.
+  verification, serve raw original files, or bind a local preview beyond
+  loopback.
 - Never commit original game or Windows files, extracted audio or art, raw
   traces, or Ghidra projects. The two reviewed annotated code listings in
   `analysis/disassembly/` are tracked research. Keep other generated files
