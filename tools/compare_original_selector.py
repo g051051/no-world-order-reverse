@@ -2,12 +2,9 @@
 """Compare browser playback policies against the isolated Windows selector."""
 
 import argparse
-from dataclasses import asdict, dataclass
-import json
+from dataclasses import dataclass
 from pathlib import Path
 
-from browse_samples import Samples
-from nwo_direction import Direction
 from reference_plans import ReferencePlans
 from trace_original_selector import OriginalSelector, Settings
 
@@ -41,36 +38,6 @@ CASES = (
     Case("fast-creative", 2, None, None, form=0, weighted=True),
     Case("fast-conservative", 2, None, None, form=2, weighted=True),
 )
-
-
-def compare(directory, steps, seed, cases=CASES):
-    dll = (directory / "NWO.DLL").read_bytes()
-    browser = Samples(directory)
-    report = []
-    for program in range(len(browser.programs)):
-        for case in cases:
-            oracle = OriginalSelector(dll, case.original(program), seed)
-            plan = browser.approximate_plan(program, case.mix, Direction.FORWARD, case.tempo, case.mood,
-                                        case.form, case.weighted)
-            count = min(steps, len(plan))
-            different = []
-            failure = None
-            completed = 0
-            for index in range(count):
-                try:
-                    row = oracle.next()
-                except RuntimeError as exc:
-                    failure = str(exc)
-                    break
-                completed += 1
-                if row["selected"] != plan[index]:
-                    different.append({"step": index, "scripted": row["scripted"],
-                                      "original": row["selected"], "browser": plan[index]})
-            report.append({"program": oracle.programs[program].name, "case": asdict(case),
-                           "planned": count, "compared": completed,
-                           "different": len(different), "firstDifferences": different[:5],
-                           "fault": failure})
-    return report
 
 
 def check_live_branches(dll):
@@ -110,20 +77,10 @@ def check_live_branches(dll):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("game_dir", type=Path)
-    parser.add_argument("--steps", type=int, default=32)
-    parser.add_argument("--seed", type=int, default=1)
-    parser.add_argument("--live-branches", action="store_true",
-                        help="check the live cursor branches against a continuous reference instance")
+    parser.add_argument("dll", type=Path)
     args = parser.parse_args()
-    if args.live_branches:
-        total = check_live_branches((args.game_dir / "NWO.DLL").read_bytes())
-        print(f"{total} live branches and repeated requests match the continuous selector")
-        return
-    if args.steps < 1:
-        parser.error("--steps must be positive")
-    print(json.dumps({"seed": args.seed,
-                      "comparisons": compare(args.game_dir, args.steps, args.seed)}, indent=2))
+    total = check_live_branches(args.dll.read_bytes())
+    print(f"{total} live branches and repeated requests match the continuous selector")
 
 
 if __name__ == "__main__":

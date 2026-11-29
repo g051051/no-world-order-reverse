@@ -19,8 +19,6 @@ const moodRange = byId("mood-range");
 const mixRange = byId("mix-range");
 const moodSelect = byId("mood");
 const formSelect = byId("form");
-const weighted = byId("weighted");
-const reference = byId("reference");
 const fit = byId("fit");
 const FORWARD = 2;
 const HOLD = 3;
@@ -171,7 +169,7 @@ function render() {
   highlightRows();
 }
 
-function programSettings(index, liveMode = false, useReference = reference.checked, scanDirection = null) {
+function programSettings(index, liveMode = false, scanDirection = null) {
   const scripted = catalog.programs[index];
   const direction = scanDirection ?? Number(directionSelect.value);
   const settings = [
@@ -191,7 +189,6 @@ function programSettings(index, liveMode = false, useReference = reference.check
     path += `/${slug}/${value}`;
     labels.push(options[Number(value)]);
   }
-  if (!useReference && !catalog.portableSelector && weighted.checked) path += "/weighted";
   if (tempoSelect.value !== "" && tempoRange.value !== "0") {
     path += `/slack/${tempoRange.value}`;
   }
@@ -200,10 +197,6 @@ function programSettings(index, liveMode = false, useReference = reference.check
   if (liveMode && scanDirection === null && directionRange.value !== "0") path += `/direction-range/${directionRange.value}`;
   if (liveMode && programRange.value !== "0") path += `/program-range/${programRange.value}`;
   if (liveMode && formRange.value !== "0") path += `/form-range/${formRange.value}`;
-  if (useReference) {
-    path += "/reference";
-    labels.push("Original selector");
-  }
   return {path, labels, direction};
 }
 
@@ -212,19 +205,13 @@ playProgram.addEventListener("click", async () => {
   updateButtons();
   const currentPlan = ++planRequest;
   const {path, labels, direction} = programSettings(Number(programSelect.value));
-  if (reference.checked && direction === HOLD) {
-    status.textContent = "Choose Play live or turn off Original selector to use Hold.";
-    return;
-  }
   let plan;
   try {
     const response = await fetch(mediaPath(`/plan/${path}.json`));
     if (!response.ok) throw new Error("Program plan unavailable");
     plan = await response.json();
   } catch (_) {
-    if (currentPlan === planRequest) status.textContent = reference.checked
-      ? "The original selector could not complete this plan. Turn it off to use the browser selector."
-      : "Could not prepare this program.";
+    if (currentPlan === planRequest) status.textContent = "Could not prepare this program.";
     return;
   }
   if (currentPlan !== planRequest) return;
@@ -241,17 +228,8 @@ playProgram.addEventListener("click", async () => {
   });
   queue = {program: {name: labels.join(" · "), samples, starts}, position: 0};
   player.loop = direction === HOLD;
-  const {range, tempo, mood, scripted, mixRange: mixCount} = plan.fallbacks ?? {};
-  const fallbacks = [];
-  if (range) fallbacks.push(`${range} matched within the Tempo/Mood range`);
-  if (tempo) fallbacks.push(`${tempo} matched Tempo only`);
-  if (mood) fallbacks.push(`${mood} matched Mood only`);
-  if (scripted) fallbacks.push(`${scripted} kept the scripted sample`);
-  if (mixCount) fallbacks.push(`${mixCount} matched within the Mix range`);
-  fit.hidden = !plan.reference && !plan.selectorMode && fallbacks.length === 0;
-  fit.textContent = plan.reference ? "Original DLL choices, using a fixed seed and stationary controls."
-    : plan.selectorMode ? "Original selection rules, implemented in the browser player."
-    : fallbacks.length ? `Preset adjustments: ${fallbacks.join("; ")}.` : "";
+  fit.hidden = false;
+  fit.textContent = "Original selection rules, implemented in the browser player.";
   showStep(0);
   playSource(`/program/${path}.wav`);
 });
@@ -274,9 +252,8 @@ async function startLive({automatic = false, continuous = !byId("original-interf
   // Keep the same session so a title click can unlock it without restarting.
   const waitingForGesture = automatic && context.state !== "running";
   if (waitingForGesture) livePause.textContent = "Start audio";
-  const useReference = reference.checked;
   const playbackClockChanged = () => document.dispatchEvent(new Event("nwo-live-clock"));
-  const session = new LivePlayback(context, scanDirection => programSettings(Number(programSelect.value), true, useReference, scanDirection).path, (step) => {
+  const session = new LivePlayback(context, scanDirection => programSettings(Number(programSelect.value), true, scanDirection).path, (step) => {
     const program = catalog.programs[step.program];
     showSelection("normal", catalog.normal[step.sample]);
     const movement = step.direction === undefined ? "" : ` · ${catalog.directionLabels[step.direction]}`;
@@ -288,8 +265,7 @@ async function startLive({automatic = false, continuous = !byId("original-interf
     })[step.match];
     playbackClockChanged();
     document.dispatchEvent(new Event("nwo-live-sample"));
-    status.textContent = step.selectorMode === "reference" ? "Original DLL · Continuous until stopped."
-      : [tagStatus, step.mixRange ? "Matched within the Mix range." : ""].filter(Boolean).join(" ");
+    status.textContent = [tagStatus, step.mixRange ? "Matched within the Mix range." : ""].filter(Boolean).join(" ");
   }, (completed) => {
     if (live !== session) return;
     leaveLive();
@@ -299,7 +275,7 @@ async function startLive({automatic = false, continuous = !byId("original-interf
       status.textContent = `${program.name} finished.`;
     }
   }, (message) => { status.textContent = message; }, playbackClockChanged);
-  session.continuous = Boolean(catalog.portableSelector && continuous);
+  session.continuous = continuous;
   session.gain.gain.value = player.muted ? 0 : player.volume;
   live = session;
   updateButtons();
@@ -332,7 +308,7 @@ livePause.addEventListener("click", async () => {
   }
 });
 
-for (const control of [programSelect, mixSelect, directionSelect, tempoSelect, moodSelect, formSelect, weighted, tempoRange, moodRange, mixRange, directionRange, programRange, formRange]) {
+for (const control of [programSelect, mixSelect, directionSelect, tempoSelect, moodSelect, formSelect, tempoRange, moodRange, mixRange, directionRange, programRange, formRange]) {
   control.addEventListener("change", () => { if (live) live.prepare(); });
 }
 
@@ -362,10 +338,7 @@ table.addEventListener("change", render);
 order.addEventListener("change", render);
 search.addEventListener("input", render);
 
-(window.nwoCatalogReady ?? fetch("/catalog.json").then((response) => {
-  if (!response.ok) throw new Error("Catalog unavailable");
-  return response.json();
-})).then((data) => {
+window.nwoCatalogReady.then((data) => {
   catalog = data;
   for (const [index, program] of data.programs.entries()) {
     programSelect.add(new Option(`${program.name} (${program.samples.length} steps)`, String(index)));
@@ -394,10 +367,7 @@ search.addEventListener("input", render);
   directionSelect.disabled = false;
   mixSelect.disabled = false;
   programSelect.disabled = false;
-  byId("reference-control").hidden = !data.referenceSelector;
   playProgram.disabled = false;
-  weighted.disabled = Boolean(data.portableSelector);
-  weighted.closest("label").hidden = weighted.disabled;
   for (const select of [moodRange, mixRange, directionRange, programRange, formRange]) {
     for (const option of tempoRange.options) select.add(new Option(option.text, option.value));
   }

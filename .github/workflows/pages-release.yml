@@ -21,15 +21,15 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Stage static player
+      - name: Check release tag and web files
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-          python3 tools/build_web.py --output dist/web
+          tests/check_web_tree.sh
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist/web
+          path: web
   deploy:
     needs: package
     runs-on: ubuntu-latest

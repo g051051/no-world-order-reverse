@@ -1,6 +1,6 @@
 # No World Order Player
 
-An unofficial local browser player for the Windows CD version of Todd
+An unofficial browser player for the Windows CD version of Todd
 Rundgren’s *No World Order*. Browse the sound catalog, play the five producer
 programs, or use the original-style editor to change the mix while it plays.
 
@@ -10,30 +10,14 @@ does not install or run the Windows application.
 
 ## Get started
 
-1. Download the player ZIP from [Releases](https://github.com/g051051/no-world-order-reverse/releases) when one is available,
-   or download or clone this repository. Extract the whole ZIP if you use one.
-2. Install **Python 3.10 or newer** and use a browser with Web Audio support.
-   No additional Python packages or emulator are needed for normal playback.
-3. Create a `game/` folder next to `play.py`. Copy `NWO.DLL` and `NWO.SND` from
-   your matching Windows CD. Add `NWO.EXE` for the original interface artwork.
-4. On Windows, double-click `Play.cmd`, or run `py -3 .\play.py` in PowerShell
-   (`python .\play.py` if you don't have the `py` launcher). On Linux or macOS,
-   run `python3 play.py` in the extracted folder.
+Open the player in a current browser and select `NWO.DLL` and `NWO.SND`
+from your matching Windows CD. Select `NWO.EXE` too for the original title,
+editor, and spoken Help. Your files stay on your device.
 
-The browser opens a local address on `127.0.0.1`. The app is not a hosted
-service. With the matching EXE, click the title to enter the player (and
-enable audio if your browser blocks autoplay). You can switch to the sample
-browser and back without interrupting playback. The [player guide](docs/player.md) has the supported file
-fingerprints, commands for files kept elsewhere, and troubleshooting. The
-release ZIP includes that same guide as its README.
-
-The release candidate was tested in Chrome on Linux. Native Windows and
-macOS launches have not been verified. The player does not emulate the Win16
-startup sequence or the reduced-quality modes for legacy sound cards.
-
-A [browser-only edition](docs/web-player.md) also runs from a static website
-with a file picker instead of Python. See that guide for local preview,
-compatibility, and release-only Pages publishing.
+See the [player guide](docs/player.md) for compatibility, supported file
+fingerprints, and controls. To try a checkout locally, follow the
+[preview instructions](docs/web-player.md). The static site lives in
+`web/` and needs no build step.
 
 ## Explore the reverse engineering
 
@@ -50,7 +34,7 @@ compatibility, and release-only Pages publishing.
   These are **not** required to play.
 
 See [contributing and reporting issues](CONTRIBUTING.md) and
-[release packaging and checks](docs/releasing.md) for maintenance.
+[release checks](docs/releasing.md) for maintenance.
 
 ## License
 

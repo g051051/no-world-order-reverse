@@ -2,38 +2,17 @@
 
 An unofficial browser player for the original Windows CD release of Todd Rundgren’s *No World Order*. It can browse the sound catalog, play each of the five producer programs, or make live selections with the original-style editor.
 
-**This package contains no original game files.** Supply files from your own copy of the matching Windows CD. The player reads them locally without installing or running the original Windows application. The browser page and audio are served only on your computer.
-
 ## Quick start
 
-1. Extract the whole player archive to a folder. Install **Python 3.10 or newer** if needed, and use a browser with Web Audio support.
-2. Make a folder named `game` inside the extracted folder, next to `play.py`. Copy `NWO.DLL` and `NWO.SND` into it. Also copy `NWO.EXE` for the original interface. The filenames can be upper- or lowercase.
-3. On **Windows**, double-click `Play.cmd`. Or open a terminal in the extracted folder and run:
-   ```powershell
-   py -3 .\play.py
-   ```
-   If Python is installed without the `py` launcher, use `python .\play.py`.
-4. On **Linux or macOS**, open a terminal in the extracted folder and run:
-   ```sh
-   python3 play.py
-   ```
-5. If a browser tab does not open, visit the address printed in the terminal, normally `http://127.0.0.1:8765/`. To stop the local server, press **Ctrl+C** in its terminal.
+Open the player on HTTPS (or [preview it on localhost](web-player.md#preview-and-test)).
+Use a current browser with Web Audio and module service workers. Chrome
+on Linux has been tested; Firefox versions before 147 lack module service
+workers. The hosted player requires no installation.
 
-No Python packages, Ghidra, Win16 emulator, CD driver, or audio extraction are needed.
-
-### Use media already in another folder
-
-You may point at a folder on a mounted disc, a read-only copy, or files you already copied. Do not put the path to an individual file or to an ISO in `--game-dir`.
-
-```powershell
-py -3 .\play.py --game-dir "D:\Games\No World Order"
-```
-
-```sh
-python3 play.py --game-dir "/path/to/No World Order"
-```
-
-Add `--check` to validate media without starting the server, or `--no-open` to open the printed address yourself. If port 8765 is in use, add `--port 0` to choose an available port automatically. Use the printed `127.0.0.1` address, not a network address or `localhost`.
+Select `NWO.DLL` and `NWO.SND` together from your matching Windows CD.
+Select the optional `NWO.EXE` in the same picker to enable the original
+interface. File names are case-insensitive. The player reads your files on
+your device and does not upload them. Pick the files again after refreshing.
 
 ## Which files are supported?
 
@@ -52,8 +31,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath '.\NWO.DLL'
 ```
 
 On Linux use `sha256sum NWO.DLL`; on macOS use `shasum -a 256 NWO.DLL`.
-Use the file's actual name if it is lowercase. The player's `--check` is
-the simplest way to check the whole setup.
+Use the file's actual name if it is lowercase. The player checks the
+files as soon as you select them.
 
 The installer, welcome movie, Windows system files, and the Video for Windows add-on are not needed.
 
@@ -76,11 +55,12 @@ Clicking a sample or starting a program explicitly changes what is playing.
 - **Real-time mode:** right-click the editor or use the button above it. Video choices affect this mode; mouse-linked controls are active here. Press Escape or right-click again to return.
 - **Credits:** click a slot to recall it; hold or use the Save button to store settings. Settings are local to the browser and address. A different port or browser profile has separate slots.
 
-The browser plays full-quality audio and does not emulate the original’s old sound-card compatibility modes, startup, or exact device refill timing. Keep the server local. It is not a hosted player, and the license or availability of the original media is separate from this project.
+The browser plays full-quality audio and does not emulate the original’s old sound-card compatibility modes, startup, or exact device refill timing.
 
 ## Troubleshooting
 
-- **Missing files:** run `play.py --check` with the Python command for your system. Ensure the named files are directly in the folder passed to `--game-dir`, not in a subfolder.
+- **Picker unavailable:** open the page over HTTPS or localhost, not by double-clicking the HTML file. If the picker asks you to refresh, reload once.
+- **Missing files:** select both required files in the same picker.
 - **Unsupported DLL or catalog size mismatch:** check that the DLL fingerprint matches and the SND is a complete copy from the same CD.
 - **Original interface button missing:** sample playback still works. Supply the matching `NWO.EXE` to enable the original artwork.
 - **No sound immediately:** click the title, **Start audio**, or a sample. Some browsers require a user gesture to start audio.
@@ -88,5 +68,5 @@ The browser plays full-quality audio and does not emulate the original’s old s
 ## License
 
 The player source and project-authored documentation are licensed under the
-MIT License (see `LICENSE` in the release archive). The license does not cover
+[MIT License](../LICENSE). The license does not cover
 the original music, artwork, binaries, or other third-party material.

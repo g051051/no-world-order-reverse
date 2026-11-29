@@ -4,16 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>No World Order</title>
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/original.css">
-  <script defer src="/live.js"></script>
-  <script defer src="/app.js"></script>
-  <script defer src="/video.js"></script>
-  <script defer src="/original.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./original.css">
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self'; img-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <script defer src="./load-media.js"></script>
+  <script defer src="./live.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./video.js"></script>
+  <script defer src="./original.js"></script>
 </head>
 <body>
 <main>
-  <header id="browser-header">
+  <section id="media-setup" class="deck" aria-label="Choose your Windows CD files">
+    <h1>No World Order</h1>
+    <p>Choose <strong>NWO.DLL</strong> and <strong>NWO.SND</strong> from the Windows CD.
+      Add <strong>NWO.EXE</strong> for the original interface. Your files stay on this device.</p>
+    <label>Windows CD files <input type="file" id="local-files" multiple disabled></label>
+    <p id="media-status" role="status">Preparing the browser player…</p>
+    <noscript>JavaScript is required for browser playback.</noscript>
+  </section>
+  <header id="browser-header" hidden>
     <p class="eyebrow">NWO.SND / WINDOWS CD</p>
     <h1>Sample Browser</h1>
     <p id="summary">Reading the sample catalog…</p>
@@ -33,7 +44,7 @@
     </div>
     <p id="original-video-hint" hidden></p>
   </section>
-  <section id="browser-deck" class="deck" aria-label="Sample player">
+  <section id="browser-deck" hidden class="deck" aria-label="Sample player">
     <h2>Program playback</h2>
     <p id="program-info">Choose presets before Play program, or use Play live to change them between samples. Tempo and Mood select tagged samples, not playback speed.</p>
     <div class="filters program-controls">
@@ -79,12 +90,6 @@
       <label>Form range (live)
         <select id="form-range" disabled></select>
       </label>
-      <label id="weighted-control" class="check-control">
-        <input id="weighted" type="checkbox" disabled> Allow partial Tempo/Mood matches
-      </label>
-      <label id="reference-control" class="check-control" hidden>
-        <input id="reference" type="checkbox"> Run original Win16 DLL for comparison (applies when playback starts)
-      </label>
       <button id="play-program" type="button" disabled>Play program</button>
       <button id="play-live" type="button" disabled>Play live</button>
       <button id="live-pause" type="button" hidden>Pause live</button>
@@ -103,7 +108,7 @@
     <audio id="player" controls preload="none" aria-label="Sample or program playback"></audio>
     <p id="playback" role="status"></p>
   </section>
-  <section id="browser-catalog" class="catalog" aria-labelledby="catalog-title">
+  <section id="browser-catalog" hidden class="catalog" aria-labelledby="catalog-title">
     <h2 id="catalog-title">Catalog <span id="count" aria-live="polite"></span></h2>
     <div class="filters">
       <label>Table

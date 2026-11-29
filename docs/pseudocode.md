@@ -3,7 +3,7 @@
 This is a reading edition of the fingerprinted Windows CD binaries, not recovered source. Start with the hand-written control flow below. For function-by-function detail, open the generated C-like files beside the assembly:
 
 ```sh
-cd ~/dev/no_world_order
+# From the repository root:
 code docs/pseudocode.md evidence/disassembly/NWO.EXE.pseudo.c evidence/disassembly/NWO.DLL.pseudo.c
 ```
 

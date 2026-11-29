@@ -16,7 +16,7 @@ from reference_plans import WINDOWS_CD_DLL
 from trace_original_selector import CODE, OriginalSelector, Settings
 
 WIDTH, HEIGHT = 640, 480
-UI = Path(__file__).resolve().with_name("sample_browser_ui")
+UI = Path(__file__).resolve().parents[1] / "web"
 FRAME_READY = 0xDF14
 
 

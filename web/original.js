@@ -577,7 +577,7 @@ document.addEventListener("nwo-ready", ({detail}) => {
       if (save) {
         localStorage.setItem(key, JSON.stringify({
           values: Object.fromEntries(controls().map(control => [control.id, control.value])),
-          video, videoWidth, axes, weighted: weighted.checked,
+          video, videoWidth, axes,
         }));
         saving = false;
         saveButton.textContent = "Save settings to a slot";
@@ -599,8 +599,6 @@ document.addEventListener("nwo-ready", ({detail}) => {
         video = videoChoices.includes(settings.video) ? settings.video : "Editor";
         videoWidth = ranges.includes(settings.videoWidth) ? settings.videoWidth : 0;
         Object.assign(axes, settings.axes);
-        weighted.checked = settings.weighted === true;
-        weighted.dispatchEvent(new Event("change"));
         note(`Restored settings from slot ${index}.`);
       }
     } catch (_) {

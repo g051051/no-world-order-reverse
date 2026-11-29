@@ -17,7 +17,7 @@
   functional controls, animated spoken Help, five local settings slots,
   and [DLL-checked editor cues](editor-cues.md).
 - The browser now uses a [portable port of the original sample selector](selector-reference.md)
-  by default with the verified Windows CD build. Its output was
+  with the verified Windows CD build. Its output was
   checked against the DLL with fixed playback and live changes.
 
 ## Original implementation and listings
@@ -31,8 +31,8 @@ cover the executable code segments in both binaries.
 
 1. **Playback fidelity:** an [isolated DLL reference](selector-reference.md)
    now runs the original normal selector, including look-ahead, recent
-   history and weighted fallback. It can drive both fixed and gapless
-   live playback for comparison. The default portable port matches
+   history and weighted fallback. It runs separately from the browser
+   as a research tool. The portable selector matches
    the DLL for the tested playback matrix. The browser now models the
    original Windows CD queue’s selection lead; the physical device
    buffering and native repaint jitter are not emulated.
@@ -45,7 +45,7 @@ cover the executable code segments in both binaries.
 2. **Original playback behavior:** the original interface's live transport
    now follows the verified theme-skip cursor. The browser's fixed
    Previous/Next still moves by selected entry. Live Program switching
-   uses the DLL’s look-ahead rules in both modes. The browser now follows the native scan gates, Shift Hold, and keyboard transport. Exact native startup is out of scope. The legacy reduced-quality audio modes are not an implementation requirement and will not be pursued. Driver refill timing has not been compared in an original session.
+   uses the DLL’s look-ahead rules. The browser now follows the native scan gates, Shift Hold, and keyboard transport. Exact native startup is out of scope. The legacy reduced-quality audio modes are not an implementation requirement and will not be pursued. Driver refill timing has not been compared in an original session.
 3. **Original interface fidelity:** the original-asset view is now
    available with direct clicks, hover, and live Program switching.
    [Swarm and Warp](video-effects.md) now use DLL-checked motion and

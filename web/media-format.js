@@ -109,7 +109,7 @@ export async function readMedia(files) {
   }
   const originalArt = [0x6f9, 0x707, 0x715].every(id => bitmap(art.get(id)) !== null);
   const catalog = {normal, alternate, programs, rate: RATE, originalArt, warning,
-    referenceSelector: false, portableSelector: true, editorRangeColors: originalArt ? rangeColors(d) : {},
+    editorRangeColors: originalArt ? rangeColors(d) : {},
     mixLabels: ["Karaoke", "Thick", "Natural", "Spacious", "Sparse"],
     directionLabels: ["Very Fast Forward", "Fast Forward", "Forward", "Hold", "Reverse"],
     tempoLabels: ["Fastest (132 bpm)", "Faster (126 bpm)", "Fast (120 bpm)", "Medium (110 bpm)",

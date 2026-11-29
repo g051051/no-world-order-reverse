@@ -39,8 +39,3 @@ button:disabled { opacity: .45; cursor: default; text-decoration: none; }
 #program-info { color: #b7c3c9; margin-top: .3rem; }
 
 audio[hidden] { display: none; }
-
-.check-control { display: flex; align-items: center; padding: .3rem 0; }
-.check-control input { width: auto; }
-
-#reference-control[hidden] { display: none; }

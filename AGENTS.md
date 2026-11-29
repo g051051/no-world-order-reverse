@@ -6,12 +6,9 @@ and small, reviewable changes, not a full Win16 emulator.
 
 ## Where to work
 
-- `play.py` and `Play.cmd` are the supported entry points. The Python server and
-  decoder live under `tools/`; the browser UI is in `tools/sample_browser_ui/`.
-  Keep normal playback on Python 3.10+ without extra packages or a frontend
-  build. The browser-only player adds a JavaScript service worker in `web/`;
-  `tools/build_web.py` stages a static site. Ghidra and native reference tools
-  are optional research dependencies.
+- `web/index.html` is the player entry point. All browser code and styles
+  are in `web/`; no frontend build or playback server is needed. Keep
+  optional reverse-engineering tools under `tools/` and `ghidra-scripts/`.
 - Start fidelity work with [the original design](docs/original-design.md) and
   [known limits](docs/status.md). Cite the tested binary fingerprint and
   routine offset or reproducible observation. Distinguish disassembly-backed
@@ -26,14 +23,12 @@ and small, reviewable changes, not a full Win16 emulator.
 
 ## Validate the change
 
-- Use `git diff --check` for every change. For code, run
-  `python3 -m unittest discover -s tests`; it needs no original media.
+- Run `git diff --check` and `tests/check_web_tree.sh`. For analysis
+  code, run `python3 -m unittest discover -s tests`; no media is required.
 - For playback or interaction changes, use
-  `tests/browser/check-native-controls.sh --game-dir /path/to/owned/files`
-  on Linux with Chrome. If the change affects autoplay, also use
-  `NWO_SMOKE_MODE=allowed`. Follow [the release checklist](docs/releasing.md)
-  to test an extracted ZIP. Report which checks actually ran and what was
-  unavailable; do not infer native Windows or macOS results from Linux.
+  `tests/browser/check_web.sh /path/to/owned/files` on Linux with Chrome.
+  For autoplay changes, also use `NWO_SMOKE_MODE=allowed`. Record the
+  checks and platforms actually tested.
 - Keep validation local and proportionate. The only approved GitHub Actions
   use is [Pages deployment](docs/web-player.md) on a designated stable release.
   Do not add push, pull-request, schedule, or CI workflows. Making a release
@@ -50,5 +45,4 @@ and small, reviewable changes, not a full Win16 emulator.
   `analysis/disassembly/` are tracked research. Keep other generated files
   local. Follow [the comparison procedure](docs/disassembly.md) when
   refreshing a listing.
-- Keep the release packager's explicit allowlist; the player ZIP excludes
-  the listings as well as original media.
+- Keep the Pages allowlist. Only the static player in `web/` is deployed.

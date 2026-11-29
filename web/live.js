@@ -1,6 +1,6 @@
 "use strict";
 
-const mediaPath = window.nwoMediaPath ?? (path => path);
+const mediaPath = path => window.nwoMediaPath(path);
 
 // Windows CD waveOut ring: 60 blocks of 1,890 frames at 37,800 Hz.
 // For a sample that ends inside a block, selection can happen when that

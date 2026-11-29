@@ -62,7 +62,7 @@ of unsupported bitmap layouts. To reproduce the transport, Shift, volume,
 settings comparison, and Video timing checks with local media and Chrome:
 
 ```sh
-tests/browser/check-native-controls.sh
+tests/browser/check_web.sh
 ```
 
 ## Theme-skip evidence
