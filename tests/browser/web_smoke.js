@@ -37,6 +37,39 @@
   change('direction', '2');
   change('direction-range', '0');
 
+  // The original editor uses odd-length, cyclic lists, not the dropdowns'
+  // additional scripted preset. The selected row must sit over the range center.
+  const checkEditorRows = (id, labels, center) => {
+    const list = $('original-screen').querySelector('.options');
+    const rows = [...list.children];
+    assert(rows.map(row => row.textContent).join('|') === labels.join('|'), id + ' native labels/order');
+    const selected = list.querySelector('[aria-pressed="true"]');
+    assert(selected?.textContent === center, id + ' selected row');
+    const mid = el => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+    assert(Math.abs(mid(list) - mid(selected)) < 0.5, id + ' range highlight centered on text');
+    assert(rows.every(row => getComputedStyle(row).whiteSpace === 'nowrap'), id + ' single-line rows');
+  };
+  for (const [id, labels, center] of [
+    ['tempo', ['Fastest (132 bpm)', 'Faster (126 bpm)', 'Fast (120 bpm)', 'Medium (110 bpm)',
+      'Slow (100 bpm)', 'Slower (92 bpm)', 'Slowest (86 bpm)'], '3'],
+    ['mood', ['Bright', 'Happy', 'Thoughtful', 'Sad', 'Dark'], '2'],
+    ['mix', ['Karaoke', 'Thick', 'Natural', 'Spacious', 'Sparse'], '2'],
+  ]) {
+    $('art-flavor-' + id).click();
+    checkEditorRows(id, labels, labels[Number(center)]);
+    assert($(id).value === '' && $(id).options[0].text === 'TR-I', id + ' scripted playback preserved');
+    $('art-narrow').click();
+    assert($(id).value === center && $(id + '-range').value === '75', id + ' narrows native open range');
+    for (let step = 0; step < 3; ++step) $('art-narrow').click();
+    checkEditorRows(id, labels, labels[Number(center)]);
+    $('art-down').click();
+    const rotated = [...labels.slice(1), labels[0]];
+    checkEditorRows(id, rotated, labels[Number(center) + 1]);
+    $('art-flavor-' + id).click();
+    assert($(id).value === '', id + ' default comparison restores scripted playback');
+  }
+  $('art-flavor-program').click();
+
   await wait(() => !!live?.current && !!live.next, 'Startup playback buffer');
   key('1');
   await wait(() => Math.abs(live.gain.gain.value - .6) < 1e-6, 'Volume updates current live session');
@@ -109,5 +142,5 @@
     'Scan release changed user settings');
   key('ArrowDown');
   assert(!live, 'Arrow Down did not stop');
-  return 'Chrome verified Shift Hold/restore, default/user comparison, hardware-style shortcuts, a delayed theme skip across a natural transition, a Video range redraw at a real audible boundary, and a held Reverse scan';
+  return 'Chrome verified aligned Tempo/Mood/Mix rows, Shift Hold/restore, default/user comparison, hardware-style shortcuts, a delayed theme skip across a natural transition, a Video range redraw at a real audible boundary, and a held Reverse scan';
 })()

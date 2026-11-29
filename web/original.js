@@ -28,6 +28,29 @@ document.addEventListener("nwo-ready", ({detail}) => {
     ["Mix", "mix", 0x803, 0x811],
     ["Video", "video", 0x82d, 0x83b],
   ];
+  // The selector uses these centers with an open range for scripted playback.
+  // The sample browser's extra scripted option is not a native editor row.
+  const scriptedCenters = {tempo: "3", mood: "2", mix: "2"};
+  const editorChoices = select => Array.from(select.options).filter(option =>
+    !option.disabled && !(Object.hasOwn(scriptedCenters, select.id) && option.value === ""));
+  const isScripted = select => Object.hasOwn(scriptedCenters, select.id) && select.value === "";
+  const editorLabel = (id, option) => id === "program" ? detail.programs[Number(option.value)].name
+    : id === "tempo" ? detail.tempoLabels[Number(option.value)] : option.text;
+  const editorCenter = select => isScripted(select) ? scriptedCenters[select.id] : select.value;
+
+  function setEditorRange(id, value) {
+    const select = byId(id);
+    if (isScripted(select)) {
+      if (Number(value) === 100) return;
+      select.value = editorCenter(select);
+      const range = byId(id + "-range");
+      range.value = value;
+      range.dispatchEvent(new Event("change"));
+    } else {
+      setControl(byId(id + "-range"), value);
+    }
+  }
+
   const help = [
     "Choose a flavor on the left, then click one of its settings in the center.",
     "The green arrows change the selection. The orange arrows widen or narrow its range. The small buttons link the mouse to a setting in real-time mode.",
@@ -141,12 +164,11 @@ document.addEventListener("nwo-ready", ({detail}) => {
     const [name, id] = flavors[active];
     const select = byId(id);
     const values = id === "video" ? videoChoices.map(value => [value, value, false])
-      : Array.from(select.options, option => [option.value,
-          id === "program" ? detail.programs[Number(option.value)].name : option.text,
-          option.disabled || select.disabled]);
+      : editorChoices(select).map(option => [option.value, editorLabel(id, option), select.disabled]);
     options.setAttribute("aria-label", name + " options");
-    const chosen = select ? select.value : video;
-    const width = id === "video" ? videoWidth : Number(byId(id + "-range")?.value || 0);
+    const chosen = select ? editorCenter(select) : video;
+    const width = id === "video" ? videoWidth
+      : isScripted(select) ? 100 : Number(byId(id + "-range").value);
     const colors = detail.editorRangeColors[width];
     options.style.backgroundImage = colors ? `linear-gradient(to bottom, ${colors.map(
       (rgb, i) => `rgb(${rgb.join(" ")}) ${(i + .5) / colors.length * 100}%`).join(",")})` : "";
@@ -162,6 +184,7 @@ document.addEventListener("nwo-ready", ({detail}) => {
       el.type = "button";
       el.value = value;
       el.textContent = label;
+      el.title = label;
       el.disabled = disabled;
       el.setAttribute("aria-pressed", String(value === chosen));
       el.addEventListener("click", () => {
@@ -239,12 +262,14 @@ document.addEventListener("nwo-ready", ({detail}) => {
       note(range ? `${name} does not have a range in this player.` : "This control is not available right now.");
       return;
     }
-    const choices = Array.from(select.options).filter(option => !option.disabled);
-    const index = choices.findIndex(option => option.value === select.value);
+    const choices = editorChoices(select);
+    const current = range && isScripted(byId(id)) ? "100" : editorCenter(select);
+    const index = choices.findIndex(option => option.value === current);
     const target = range ? Math.max(0, Math.min(choices.length - 1, index + delta))
       : (index + delta + choices.length) % choices.length;
-    setControl(select, choices[target].value);
-    note(`${name}${range ? " range" : ""}: ${choices[target].text}`);
+    if (range) setEditorRange(id, choices[target].value);
+    else setControl(select, choices[target].value);
+    note(`${name}${range ? " range" : ""}: ${range ? choices[target].text : editorLabel(id, choices[target])}`);
   }
 
   function clickFlavor(index) {
@@ -371,8 +396,8 @@ document.addEventListener("nwo-ready", ({detail}) => {
       if (flavors[flavor] && (values.has(flavor) || widths.has(flavor))) {
         const [name, id] = flavors[flavor];
         const value = values.get(flavor);
-        const choices = id === "video" ? videoChoices : Array.from(byId(id).options)
-          .filter(option => option.value !== "").map(option => option.text);
+        const choices = id === "video" ? videoChoices
+          : editorChoices(byId(id)).map(option => editorLabel(id, option));
         const info = [];
         if (value !== undefined) info.push(choices[value] ?? String(value));
         if (widths.has(flavor)) info.push(`${widths.get(flavor)}% range`);
@@ -892,8 +917,10 @@ document.addEventListener("nwo-ready", ({detail}) => {
         }
         const control = byId(type === "range" ? `${id}-range` : id);
         if (!control || control.disabled) continue;
-        const index = Math.max(0, Math.min(control.options.length - 1, Math.floor(value * control.options.length)));
-        setControl(control, control.options[index].value);
+        const choices = editorChoices(control);
+        const index = Math.max(0, Math.min(choices.length - 1, Math.floor(value * choices.length)));
+        if (type === "range") setEditorRange(id, choices[index].value);
+        else setControl(control, choices[index].value);
       }
     }
   });

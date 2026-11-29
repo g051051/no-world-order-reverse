@@ -17,8 +17,9 @@ clicks and focus instead of emulating the original selector navigation.
   DS:0010. At Exact, the inner seven scanlines on either side use
   the 1% gradient. The browser reproduces the native RGB ramps at
   the browser's five width settings. It uses browser text rather
-  than the original GDI font and retains the extra producer-name
-  default options where present.
+  than the original GDI font. Scripted Tempo, Mood and Mix show the
+  native center and open range; only the sample browser's dropdowns
+  use the producer name for that mode.
 - **Pending change.** The editor calls 29ba from 4d0d. 72a2 counts
   remaining audio, including unfinished waveform buffers, in 10 ms
   ticks. 29cf–2a37 draws two yellow seven-pixel strokes at y=191.

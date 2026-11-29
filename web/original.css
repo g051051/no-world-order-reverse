@@ -25,6 +25,7 @@
 }
 #original-screen .options button {
   flex: 1; min-height: 0; padding: 0 .3em;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   line-height: 1; font-size: clamp(.35rem, 2.05cqw, .88rem);
   letter-spacing: .10em; color: #0e322d; text-decoration: none;
 }
